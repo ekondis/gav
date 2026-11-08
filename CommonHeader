@@ -24,16 +24,16 @@ NET = true
 LD = ld
 CXX = g++
 
-CXXFLAGS= `sdl-config --cflags` -g -Wall -DAUDIO
+CXXFLAGS= `sdl2-config --cflags` -g -Wall -DAUDIO
 
 ifndef NET
 CXXFLAGS+= -DNONET
 endif
 
 ifdef NET
-LDFLAGS= `sdl-config --libs` -lSDL_image -lSDL_net -lm
+LDFLAGS= `sdl2-config --libs` -lSDL2_image -lSDL2_net -lm
 else
-LDFLAGS= `sdl-config --libs` -lSDL_image -lm
+LDFLAGS= `sdl2-config --libs` -lSDL2_image -lm
 endif
 
 SRCS	= 	$(wildcard *.cpp)

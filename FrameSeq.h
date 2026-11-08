@@ -37,9 +37,9 @@ protected:
   int _height;
 
   void setSurfaceAndFrames(SDL_Surface *sfc, int nframes, bool useAlpha) {
-    _surface = SDL_DisplayFormat(sfc);
+    _surface = SDL_ConvertSurface(sfc, screen->format, 0);
     if ( useAlpha )
-      SDL_SetColorKey(_surface, SDL_SRCCOLORKEY,
+      SDL_SetColorKey(_surface, SDL_TRUE,
 		      (Uint32) SDL_MapRGB(screen->format, 0, 0, 0));
     SDL_FreeSurface(sfc);
     _nframes = nframes;

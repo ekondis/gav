@@ -61,7 +61,7 @@ class StateMenu : public State {
       background->blit(0, screen, &r);
       //SDL_BlitSurface(background, &r, screen, &r);
       int ret = _mr->execute(is);
-      SDL_Flip(screen);
+      SDL_UpdateWindowSurface(window);
       lastExec = ticks;
       return(ret);
     }

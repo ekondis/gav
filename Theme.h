@@ -161,12 +161,7 @@ private:
 
       //if ( CurrentTheme->hasnet() ) IMG_Load(CurrentTheme->net());
       
-      //screenFlags = SDL_DOUBLEBUF|SDL_HWSURFACE;
-      screenFlags |= SDL_DOUBLEBUF;
-      screen = SDL_SetVideoMode(configuration.resolution.x,
-				configuration.resolution.y,
-				videoinfo->vfmt->BitsPerPixel,
-				screenFlags);
+      updateVideoMode();
       
       ::background = new LogicalFrameSeq(background(), 1, false); 
 

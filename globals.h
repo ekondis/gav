@@ -39,7 +39,8 @@ extern FrameSeq *background;
 extern ScreenFont *cga, *cgaInv;
 
 extern int screenFlags;
-extern const SDL_VideoInfo *videoinfo;
+extern SDL_Window *window;
+void updateVideoMode();
 extern ControlsArray *controlsArray;
 
 extern MenuRoot *mroot;

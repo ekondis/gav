@@ -38,21 +38,16 @@ public:
 
   void apply() {
     if ( configuration.fullscreen )
-      screenFlags |= SDL_FULLSCREEN;
+      screenFlags |= SDL_WINDOW_FULLSCREEN;
     else
-      screenFlags = (screenFlags & ~SDL_FULLSCREEN);
+      screenFlags = (screenFlags & ~SDL_WINDOW_FULLSCREEN);
   }
 
   int execute(std::stack<Menu *> &s) {
-    SDL_FreeSurface(screen);
     configuration.fullscreen = !configuration.fullscreen;
     apply();
-    screen = SDL_SetVideoMode(configuration.resolution.x,
-			      //	SCREEN_HEIGHT(), BPP, screenFlags);
-			      configuration.resolution.y,
-			      videoinfo->vfmt->BitsPerPixel, 
-			      screenFlags);
-    
+    updateVideoMode();
+
     return(0);
   }
 };

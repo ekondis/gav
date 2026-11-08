@@ -141,7 +141,7 @@ void applyConfiguration() {
 void
 init()
 {
-  if ( SDL_Init(SDL_INIT_VIDEO|SDL_INIT_JOYSTICK) ) {
+  if ( SDL_Init(SDL_INIT_VIDEO|SDL_INIT_JOYSTICK|SDL_INIT_AUDIO) ) {
     cerr << "Cannot initialize SDL, exiting." << endl;
     exit(1);
   }
@@ -173,10 +173,10 @@ init()
   SDL_PauseAudio(0);
 #endif
 
-  SDL_WM_SetCaption("GPL Arcade Volleyball", "GAV");
+
 
   setThemeDir(TH_DIR);
-  videoinfo = SDL_GetVideoInfo();
+
   controlsArray = new ControlsArray(); /* could be modified by loadConf */
   if ( configuration.loadConfiguration() == -1 ) {
     cerr << "Configuration file " << configuration.confFileName() <<

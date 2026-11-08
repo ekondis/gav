@@ -30,14 +30,14 @@
 class InputState {
 private:
   Uint8 _f[12];
-  Uint8 *keystate;
+  const Uint8 *keystate;
   SDL_Event event;
 
 public:
   InputState() {}
   virtual void getInput();
   virtual Uint8 *getF() { return _f; }
-  virtual Uint8 *getKeyState() { return keystate; }
+  virtual const Uint8 *getKeyState() { return keystate; }
   virtual SDL_Event getEvent() { return event; }
   virtual SDL_Event getEventWaiting();
   virtual ~InputState();

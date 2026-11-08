@@ -55,7 +55,7 @@ void ControlsArray::initializeControls() {
 }
 
 void ControlsArray::setControlsState(InputState *is, Team * tl, Team * tr) {
-  Uint8 *keystate = is->getKeyState();
+  const Uint8 *keystate = is->getKeyState();
   int i = 0;
   std::vector<Player *> players;
 
@@ -80,9 +80,9 @@ void ControlsArray::setControlsState(InputState *is, Team * tl, Team * tr) {
       if ( (*it)->getCtrl() == PL_CTRL_HUMAN ) {
 	int plId = (*it)->id();
 	/* first check the keyboard */
-	_inputs[plId].left  = keystate[_keyMapping[plId].left_key];
-	_inputs[plId].right = keystate[_keyMapping[plId].right_key];
-	_inputs[plId].jump  = keystate[_keyMapping[plId].jump_key];
+	_inputs[plId].left  = keystate[SDL_GetScancodeFromKey(_keyMapping[plId].left_key)];
+	_inputs[plId].right = keystate[SDL_GetScancodeFromKey(_keyMapping[plId].right_key)];
+	_inputs[plId].jump  = keystate[SDL_GetScancodeFromKey(_keyMapping[plId].jump_key)];
 	/* then check the joystick */
 	SDL_Joystick *js = _joyMapping[plId];
 	if ( js ) {

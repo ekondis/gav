@@ -39,7 +39,7 @@ public:
     r.x = (screen->w / 2) - msg.length()*(cga->charWidth())/2;
     r.y = screen->h * 2/3;
     cga->printXY(screen, &r, msg.c_str());
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     SDL_Delay(1000);
     return(0);
   }

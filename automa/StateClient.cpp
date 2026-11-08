@@ -47,11 +47,11 @@ int StateClient::setupConnection(InputState *is) {
     r.w = background->width();
     background->blit(0, screen, &r);
     //SDL_BlitSurface(background, &r, screen, &r);
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     
     /* now, ask for server address, port and team side */
     cga->printRow(screen, 0, "Please type server address");
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     while ( (ch = getKeyPressed(is)) != SDLK_RETURN ) {
       if ( ch == SDLK_BACKSPACE ) {
 	saddress = deleteOneChar(saddress); // should be backspace...
@@ -63,12 +63,12 @@ int StateClient::setupConnection(InputState *is) {
 	saddress = saddress + w;
       }
       cga->printRow(screen, 1, saddress.c_str(), background);
-      SDL_Flip(screen);
+      SDL_UpdateWindowSurface(window);
     }
     char msg[100];
     sprintf(msg, "Please type port number [%d]", SERVER_PORT);
     cga->printRow(screen, 2, msg);
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     while ( (ch = getKeyPressed(is)) != SDLK_RETURN ) {
       if ( ch == SDLK_BACKSPACE ) {
 	ports = deleteOneChar(ports); // should be backspace...
@@ -80,14 +80,14 @@ int StateClient::setupConnection(InputState *is) {
 	ports = ports + w;
       }
       cga->printRow(screen, 3, ports.c_str(), background);
-      SDL_Flip(screen);
+      SDL_UpdateWindowSurface(window);
     }
     port = atoi(ports.c_str());
     if ( !port )
       port = SERVER_PORT;
     string team = "";
     cga->printRow(screen, 4, "Left or right team? (l/r)");
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     while ( (ch = getKeyPressed(is)) != SDLK_RETURN ) {
       if ( ch == SDLK_BACKSPACE ) {
 	team = deleteOneChar(team); // should be backspace...
@@ -99,7 +99,7 @@ int StateClient::setupConnection(InputState *is) {
 	team = team + w;
       }
       cga->printRow(screen, 5, team.c_str(), background);
-      SDL_Flip(screen);
+      SDL_UpdateWindowSurface(window);
     }
     ti = (*(team.c_str())=='l')?NET_TEAM_LEFT:NET_TEAM_RIGHT;
 
@@ -108,18 +108,18 @@ int StateClient::setupConnection(InputState *is) {
 
   netc = new NetClient();
   cga->printRow(screen, 6, "connecting...");
-  SDL_Flip(screen);
+  SDL_UpdateWindowSurface(window);
   if ( netc->ConnectToServer(is, &_lp, &_rp, ti, saddress.c_str(),
 			     port) == -1 ) {
     delete(netc);
     cga->printRow(screen, 7, "host unreachable");
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     SDL_Delay(1000);
     netc = NULL;
     return(STATE_MENU);
   }
   cga->printRow(screen, 7, "connected. Waiting for other clients...");
-  SDL_Flip(screen);
+  SDL_UpdateWindowSurface(window);
 
   /* ok, I'm connected and I'm waiting for the game start */
   netc->WaitGameStart();
@@ -175,7 +175,7 @@ int StateClient::execute(InputState *is, unsigned int ticks,
     
   }
   
-  if ( is->getKeyState()[SDLK_ESCAPE] ) {
+  if ( is->getKeyState()[SDL_SCANCODE_ESCAPE] ) {
     delete(tl);
     delete(tr);
     delete(b);
@@ -206,7 +206,7 @@ int StateClient::execute(InputState *is, unsigned int ticks,
     tl->draw();
     tr->draw();
     b->draw();
-    SDL_Flip(screen);
+    SDL_UpdateWindowSurface(window);
     prevDrawn = ticks;
   }
 

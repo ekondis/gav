@@ -185,7 +185,7 @@ SDL_Surface * resizeSurface (SDL_Surface * buf, int width, int height) {
   zoomSurfaceRGBA(tmp, dest);
   
   // Turn on source-alpha support
-  SDL_SetAlpha(dest, SDL_SRCALPHA, 255);
+  SDL_SetSurfaceBlendMode(dest, SDL_BLENDMODE_BLEND);
   
   SDL_UnlockSurface(tmp);
   SDL_UnlockSurface(dest);

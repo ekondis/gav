@@ -34,7 +34,7 @@ void InputState::getInput() {
   SDL_PumpEvents();
   
   /* Grab a snapshot of the keyboard. */
-  keystate = SDL_GetKeyState(NULL); // SHOULD THIS BE DELETED AT SOME POINT??
+  keystate = SDL_GetKeyboardState(NULL); // SHOULD THIS BE DELETED AT SOME POINT??
   
   if ( SDL_PollEvent(&event) ) {
     if (event.type == SDL_QUIT)
@@ -42,7 +42,7 @@ void InputState::getInput() {
   }
 
   for ( int i = 0; i < 12; i++ )
-    _f[i] = keystate[SDLK_F1 + i];
+    _f[i] = keystate[SDL_SCANCODE_F1 + i];
 }
 
 InputState::~InputState() {

@@ -30,7 +30,19 @@ FrameSeq *background;
 ScreenFont *cga, *cgaInv;
 
 int screenFlags = 0;
-const SDL_VideoInfo *videoinfo;
+SDL_Window *window = NULL;
+
+void updateVideoMode() {
+  if (!window) {
+    window = SDL_CreateWindow("GPL Arcade Volleyball", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, configuration.resolution.x, configuration.resolution.y, screenFlags);
+    if (!window) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
+  } else {
+    SDL_SetWindowFullscreen(window, screenFlags & SDL_WINDOW_FULLSCREEN);
+    SDL_SetWindowSize(window, configuration.resolution.x, configuration.resolution.y);
+  }
+  screen = SDL_GetWindowSurface(window);
+  if (!screen) { fprintf(stderr, "SDL_GetWindowSurface: %s\n", SDL_GetError()); exit(1); }
+}
 
 MenuRoot *mroot;
 

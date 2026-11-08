@@ -25,7 +25,7 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
   static bool PrevDown = false;
 
   // Up  
-  if (is->getKeyState()[SDLK_UP]) {
+  if (is->getKeyState()[SDL_SCANCODE_UP]) {
     if (!PrevUp) {
       if (currentItem > 0) {
         currentItem--;
@@ -44,7 +44,7 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
     PrevUp =false;
 
   // Down
-  if (is->getKeyState()[SDLK_DOWN]) {
+  if (is->getKeyState()[SDL_SCANCODE_DOWN]) {
     if (!PrevDown) {
       if (currentItem < (int)(items.size()-1)) {
         currentItem++;
@@ -78,12 +78,12 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
   }
   
   // call the execute method of the current item, if an event occurred
-  if ( (is->getKeyState()[SDLK_SPACE]) ||
-       (is->getKeyState()[SDLK_RETURN]) ) {
+  if ( (is->getKeyState()[SDL_SCANCODE_SPACE]) ||
+       (is->getKeyState()[SDL_SCANCODE_RETURN]) ) {
     spacePressed = true;
   }
-  if ( spacePressed && !(is->getKeyState()[SDLK_SPACE]) &&
-       !(is->getKeyState()[SDLK_RETURN]) ) {
+  if ( spacePressed && !(is->getKeyState()[SDL_SCANCODE_SPACE]) &&
+       !(is->getKeyState()[SDL_SCANCODE_RETURN]) ) {
     spacePressed = false;
 #ifdef AUDIO
     soundMgr->playSound(SND_MENU_ACTIVATE);
