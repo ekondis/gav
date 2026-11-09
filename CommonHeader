@@ -24,7 +24,7 @@ NET = true
 LD = ld
 CXX = g++
 
-CXXFLAGS= `sdl2-config --cflags` -g -Wall -DAUDIO
+CXXFLAGS= `sdl2-config --cflags` -g -Wall -DAUDIO -MMD -MP
 
 ifndef NET
 CXXFLAGS+= -DNONET
@@ -39,3 +39,7 @@ endif
 SRCS	= 	$(wildcard *.cpp)
 OFILES	=	$(SRCS:%.cpp=%.o)  
 
+
+# Rebuild consumers when an inline menu or input header changes.
+.DEFAULT_GOAL := all
+-include $(wildcard *.d)

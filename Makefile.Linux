@@ -27,9 +27,9 @@ ALL_OBJ  = $(foreach DIR, $(SUBDIRS), $(DIR)/$(DIR:%=%_module.o))
 
 DEPEND = Makefile.depend
 
-.PHONY: depend clean all $(SUBDIRS)
+.PHONY: depend clean all $(SUBDIRS) $(ALL_OBJ)
 
-all: $(SUBDIRS) gav
+all: gav
 
 $(SUBDIRS):
 	$(MAKE) -C $@
