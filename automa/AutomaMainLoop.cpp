@@ -100,6 +100,7 @@ int AutomaMainLoop::start()
     int retval  = _states[_curr]->execute(_is,
 					  ticks, prevTicks,
 					  (_prev != _curr));
+    if (_curr != STATE_MENU) _is->clearKeyPresses();
     _prev = _curr;
     _curr = transition(retval);
 

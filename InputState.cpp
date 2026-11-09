@@ -36,7 +36,12 @@ void InputState::getInput() {
   /* Grab a snapshot of the keyboard. */
   keystate = SDL_GetKeyboardState(NULL); // SHOULD THIS BE DELETED AT SOME POINT??
   
-  if ( SDL_PollEvent(&event) ) {
+  memset(&event, 0, sizeof(event));
+  SDL_Event pending;
+  while ( SDL_PollEvent(&pending) ) {
+    event = pending;
+    if (event.type == SDL_KEYDOWN && !event.key.repeat)
+      keyPresses.push_back(event.key.keysym.sym);
     if (event.type == SDL_QUIT)
       exit(0);
   }
