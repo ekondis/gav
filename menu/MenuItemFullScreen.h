@@ -37,10 +37,9 @@ public:
   }
 
   void apply() {
-    if ( configuration.fullscreen )
-      screenFlags |= SDL_WINDOW_FULLSCREEN;
-    else
-      screenFlags = (screenFlags & ~SDL_WINDOW_FULLSCREEN);
+    screenFlags &= ~SDL_WINDOW_FULLSCREEN_DESKTOP;
+    if (configuration.fullscreen)
+      screenFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
   }
 
   int execute(std::stack<Menu *> &s) {

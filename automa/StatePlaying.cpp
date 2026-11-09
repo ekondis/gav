@@ -46,14 +46,14 @@ int StatePlaying::setupConnection(InputState *is) {
   r.w = background->width();
   //SDL_BlitSurface(background, &r, screen, &r);
   background->blit(0, screen, &r);
-  SDL_UpdateWindowSurface(window);
+  presentScreen();
   /* now, ask for the port to listen on */
   char msg[100];
   string ports = "";
   int port;
   sprintf(msg, "What port to listen on? [%d]", SERVER_PORT);
   cga->printRow(screen, 0, msg);
-  SDL_UpdateWindowSurface(window);
+  presentScreen();
   while ( (ch = getKeyPressed(is)) != SDLK_RETURN ) {
     if ( ch == SDLK_BACKSPACE ) {
       ports = deleteOneChar(ports); // should be backspace...
@@ -65,14 +65,14 @@ int StatePlaying::setupConnection(InputState *is) {
       ports = ports + w;
     }
     cga->printRow(screen, 1, ports.c_str(), background);
-    SDL_UpdateWindowSurface(window);
+    presentScreen();
   }
   port = atoi(ports.c_str());
   if ( !port )
     port = SERVER_PORT;
 
   cga->printRow(screen, 2, "How many clients to wait? [1]");
-  SDL_UpdateWindowSurface(window);
+  presentScreen();
   while ( (ch = getKeyPressed(is)) != SDLK_RETURN ) {
     if ( ch == SDLK_BACKSPACE ) {
       clinumb = deleteOneChar(clinumb); // should be backspace...
@@ -84,7 +84,7 @@ int StatePlaying::setupConnection(InputState *is) {
       clinumb = clinumb + w;
     }
     cga->printRow(screen, 3, clinumb.c_str(), background);
-    SDL_UpdateWindowSurface(window);
+    presentScreen();
   }
   nclients = atoi(clinumb.c_str());
   if ( !nclients )
@@ -94,14 +94,14 @@ int StatePlaying::setupConnection(InputState *is) {
   cga->printRow(screen, 4, "Server OK. Waiting for clients...",
 		background);
 
-  SDL_UpdateWindowSurface(window);
+  presentScreen();
   int remaining = nclients;
   do {
     remaining = nets->WaitClients(is, remaining);
     char msg[100];
     sprintf(msg, "  %d connection(s) to go  ", remaining);
     cga->printRow(screen, 5, msg, background);
-    SDL_UpdateWindowSurface(window);
+    presentScreen();
   } while ( remaining > 0 );
   return remaining;
 #else //!NONET
@@ -229,7 +229,7 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     if (nets)
       nets->SendSnapshot(tl, tr, b);
 #endif
-    SDL_UpdateWindowSurface(window);
+    presentScreen();
     prevDrawn = ticks;
   }
   

@@ -51,7 +51,7 @@ int StateMenu::execute(InputState *is,unsigned int ticks,unsigned int prevTicks,
     background->blit(0,screen,&rect);
     drawPlayers();
     int result=_mr->execute(is);
-    SDL_UpdateWindowSurface(window);lastDraw=ticks;
+    presentScreen();lastDraw=ticks;
     return result;
   }
   if(is->getF()[0]) return NO_TRANSITION+1;

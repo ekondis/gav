@@ -76,6 +76,7 @@ int AutomaMainLoop::start()
   // unsigned int prevDrawn = 0;
   unsigned int frames = 0;
   unsigned int milliseconds;
+  bool fullscreenWasPressed = false;
   
   while ( 1 ) {
     int ticks = SDL_GetTicks();
@@ -91,10 +92,15 @@ int AutomaMainLoop::start()
       frames = milliseconds = 0;
     
     _is->getInput();
-    if ( _is->getF()[9] ) {
+    const Uint8 *keys = _is->getKeyState();
+    bool altEnter = (keys[SDL_SCANCODE_LALT] || keys[SDL_SCANCODE_RALT]) &&
+      (keys[SDL_SCANCODE_RETURN] || keys[SDL_SCANCODE_KP_ENTER]);
+    bool fullscreenPressed = _is->getF()[9] != 0 || altEnter;
+    if (fullscreenPressed && !fullscreenWasPressed) {
       std::stack<Menu *> s;
       MenuItemFullScreen().execute(s);
     }
+    fullscreenWasPressed = fullscreenPressed;
 
     // execute the _curr state's code, and transact
     int retval  = _states[_curr]->execute(_is,

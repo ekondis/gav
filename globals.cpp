@@ -37,11 +37,30 @@ void updateVideoMode() {
     window = SDL_CreateWindow("GPL Arcade Volleyball", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, configuration.resolution.x, configuration.resolution.y, screenFlags);
     if (!window) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
   } else {
-    SDL_SetWindowFullscreen(window, screenFlags & SDL_WINDOW_FULLSCREEN);
-    SDL_SetWindowSize(window, configuration.resolution.x, configuration.resolution.y);
+    if (SDL_SetWindowFullscreen(window, screenFlags & SDL_WINDOW_FULLSCREEN_DESKTOP) != 0) {
+      fprintf(stderr, "SDL_SetWindowFullscreen: %s\n", SDL_GetError()); exit(1);
+    }
+    if (!(screenFlags & SDL_WINDOW_FULLSCREEN))
+      SDL_SetWindowSize(window, configuration.resolution.x, configuration.resolution.y);
   }
-  screen = SDL_GetWindowSurface(window);
-  if (!screen) { fprintf(stderr, "SDL_GetWindowSurface: %s\n", SDL_GetError()); exit(1); }
+  // Keep theme assets and all game coordinates at the configured canvas size.
+  // SDL's fullscreen surface can be larger, even when a mode switch was requested.
+  if (!screen || screen->w != configuration.resolution.x || screen->h != configuration.resolution.y) {
+    SDL_FreeSurface(screen);
+    screen = SDL_CreateRGBSurfaceWithFormat(0, configuration.resolution.x,
+      configuration.resolution.y, 32, SDL_PIXELFORMAT_ARGB8888);
+    if (!screen) { fprintf(stderr, "SDL_CreateRGBSurface: %s\n", SDL_GetError()); exit(1); }
+    SDL_SetSurfaceBlendMode(screen, SDL_BLENDMODE_NONE);
+  }
+}
+
+void presentScreen() {
+  // Fetch after every transition: SDL invalidates window surfaces on resize.
+  SDL_Surface *display = SDL_GetWindowSurface(window);
+  if (!display || SDL_BlitScaled(screen, NULL, display, NULL) != 0 ||
+      SDL_UpdateWindowSurface(window) != 0) {
+    fprintf(stderr, "Present screen: %s\n", SDL_GetError()); exit(1);
+  }
 }
 
 MenuRoot *mroot;

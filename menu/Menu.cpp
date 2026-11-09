@@ -21,6 +21,7 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
   const char * label;
   ScreenFont * font;
   static bool spacePressed = false;
+  static bool fullscreenEnter = false;
   static bool PrevUp = false;
   static bool PrevDown = false;
 
@@ -77,6 +78,18 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
     rect.y += font->charHeight();
   }
   
+  // Alt+Enter belongs to the global fullscreen shortcut, not menu activation.
+  // Keep suppressing Return if Alt is released before Return.
+  const Uint8 *keys = is->getKeyState();
+  bool enter = keys[SDL_SCANCODE_RETURN] || keys[SDL_SCANCODE_KP_ENTER];
+  if (enter && (keys[SDL_SCANCODE_LALT] || keys[SDL_SCANCODE_RALT]))
+    fullscreenEnter = true;
+  if (fullscreenEnter) {
+    if (!enter) fullscreenEnter = false;
+    spacePressed = false;
+    return 0;
+  }
+
   // call the execute method of the current item, if an event occurred
   if ( (is->getKeyState()[SDL_SCANCODE_SPACE]) ||
        (is->getKeyState()[SDL_SCANCODE_RETURN]) ) {

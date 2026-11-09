@@ -41,6 +41,7 @@ extern ScreenFont *cga, *cgaInv;
 extern int screenFlags;
 extern SDL_Window *window;
 void updateVideoMode();
+void presentScreen();
 extern ControlsArray *controlsArray;
 
 extern MenuRoot *mroot;
