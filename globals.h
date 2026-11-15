@@ -26,7 +26,7 @@
 #include <SDL.h>
 #include "Configuration.h"
 
-#define FPS (50)
+#define FPS (60)
 
 class MenuRoot;
 class ControlsArray;

@@ -1,0 +1,14 @@
+#ifndef GAV_ORIGINAL_PRESENTATION_H
+#define GAV_ORIGINAL_PRESENTATION_H
+
+#include "OriginalMatch.h"
+
+namespace original {
+inline int themePlayerY(const PlayerState &player) {
+  // DOS shifts the descending sprite down four rows and compensates in its
+  // physics coordinates. GAV's theme frames have no such shift. Undo that
+  // compensation only for display, including the last frame before landing.
+  return player.y+(player.animation==3?4:0);
+}
+}
+#endif

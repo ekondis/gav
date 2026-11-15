@@ -25,7 +25,7 @@
 
 #include <stdlib.h>
 #include <SDL.h>
-#include <SDL_image.h>
+#include "ImageLoader.h"
 
 extern SDL_Surface *screen;
 
@@ -51,7 +51,7 @@ public:
   FrameSeq (const char * filename, int nframes, bool useAlpha) {
     SDL_Surface * temp;
 
-    if ((temp = IMG_Load(filename)) == NULL) {
+    if ((temp = GavLoadImage(filename)) == NULL) {
       fprintf(stderr, "FrameSeq: cannot load %s\n", filename);
       exit(-1);
     }

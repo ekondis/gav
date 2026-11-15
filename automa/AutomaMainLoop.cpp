@@ -75,7 +75,9 @@ int AutomaMainLoop::start()
   unsigned int prevTicks = 0;
   // unsigned int prevDrawn = 0;
   unsigned int frames = 0;
-  unsigned int milliseconds;
+  unsigned int milliseconds = 0;
+  unsigned int pacingRemainder = 0;
+  unsigned int pacingFps = configuration.fps;
   bool fullscreenWasPressed = false;
   
   while ( 1 ) {
@@ -110,8 +112,18 @@ int AutomaMainLoop::start()
     _prev = _curr;
     _curr = transition(retval);
 
-    if ( (ticks - prevTicks) < configuration.mill_per_frame )
-      SDL_Delay(configuration.mill_per_frame - (ticks - prevTicks));
+    // Pace complete host iterations; distribute fractional milliseconds so
+    // 60 Hz uses 16/17 ms intervals rather than rounding every frame to 16 ms.
+    if (pacingFps != configuration.fps) {
+      pacingFps = configuration.fps;
+      pacingRemainder = 0;
+    }
+    pacingRemainder += 1000;
+    unsigned int frameMilliseconds = pacingRemainder / pacingFps;
+    pacingRemainder %= pacingFps;
+    unsigned int workMilliseconds = SDL_GetTicks() - ticks;
+    if (workMilliseconds < frameMilliseconds)
+      SDL_Delay(frameMilliseconds - workMilliseconds);
     
     prevTicks = ticks;
   }

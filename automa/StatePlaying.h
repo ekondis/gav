@@ -28,15 +28,20 @@
 #include "Team.h"
 #include "Ball.h"
 #include "StateWithInput.h"
+#include "OriginalMatch.h"
 
 class StatePlaying : public State, public StateWithInput {
 private:
   Team *tl, *tr; // team left and team right
   Ball *b;
   unsigned int prevDrawn;
+  original::Match originalMatch;
+  unsigned long long originalClock;
+  bool useOriginal;
+  void updateOriginal(InputState *, unsigned int elapsed);
 
 public:
-  StatePlaying() : prevDrawn(0) {}
+  StatePlaying() : prevDrawn(0), originalClock(0), useOriginal(false) {}
 
   virtual int execute(InputState *is, unsigned int ticks,
 		      unsigned int prevTicks, int firstTime);

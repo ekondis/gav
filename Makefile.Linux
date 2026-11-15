@@ -45,7 +45,7 @@ clean:
 	for i in $(SUBDIRS) ; do \
 	  $(MAKE) -C $$i clean;\
 	done
-	rm -f *~ *.o gav $(DEPEND)
+	rm -f *~ *.o *.d gav gav-original gav-physics-demo $(DEPEND)
 
 bindist: all
 	for i in $(SUBDIRS) ; do \
@@ -68,3 +68,22 @@ depend:
 ifeq ($(wildcard $(DEPEND)),$(DEPEND))
 include $(DEPEND)
 endif
+
+# The primary original-gameplay entry point retains the full GAV menu and theme UI.
+.PHONY: original test-original
+original: all gav-original
+
+gav-original: gav
+	cp gav $@
+
+.PHONY: physics-demo
+physics-demo: gav-physics-demo
+
+gav-physics-demo: OriginalMatch.cpp OriginalMatch.h OriginalRenderer.cpp OriginalRenderer.h OriginalAssets.h tools/original_main.cpp
+	$(CXX) -std=c++11 -Wall -Wextra `sdl2-config --cflags` -I. tools/original_main.cpp OriginalMatch.cpp OriginalRenderer.cpp -o $@ `sdl2-config --libs`
+
+test-original:
+	python3 tests/differential_menu.py
+	python3 tests/differential_original.py
+	python3 tests/differential_ai.py
+	sh tests/run_lifecycle.sh

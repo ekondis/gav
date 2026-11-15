@@ -70,6 +70,8 @@ public:
     _keyMapping[plId] = ctrls;
   }
 
+  SDL_Joystick *getJoystick(int id) { return _joyMapping[id]; }
+
   int getNJoysticks() { return _nJoys; }
 
   void assignJoystick(int plId, int joyId) {

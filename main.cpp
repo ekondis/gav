@@ -51,6 +51,7 @@
 #include "MenuItemMonitor.h"
 #include "MenuItemBigBackground.h"
 #include "MenuItemBallSpeed.h"
+#include "MenuItemGameplay.h"
 #include "MenuItemSave.h"
 #include "MenuItemJoystick.h"
 #ifndef NONET
@@ -198,9 +199,11 @@ parseArgs(int argc, char *argv[]) {
   int resx = -1;
   int resy = -1;
   for ( ; i < argc; i++ ) {
-    if ( !strcmp("-w", argv[i]) ) {
+    if ( !strcmp("--config", argv[i]) && i+1<argc ) {
+      configuration.configPath = argv[++i];
+    } else if ( !strcmp("-w", argv[i]) && i+1<argc ) {
       resx = atoi(argv[++i]);
-    } else if ( !strcmp("-h", argv[i]) ) {
+    } else if ( !strcmp("-h", argv[i]) && i+1<argc ) {
       resy = atoi(argv[++i]);
     }
   }
@@ -265,6 +268,7 @@ int main(int argc, char *argv[]) {
   menuExtra->add(new MenuItemScore());
   menuExtra->add(new MenuItemMonitor());
   menuExtra->add(new MenuItemBallSpeed());
+  menuExtra->add(new MenuItemGameplay());
   menuExtra->add(new MenuItemBigBackground());
   menuExtra->add(new MenuItemFullScreen());
   menuExtra->add(new MenuItemSave());

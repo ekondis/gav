@@ -40,6 +40,12 @@ int Configuration::loadConfiguration() {
   if ( !aargh.loadConf(fname.c_str()) )
     return(-1);
   string value;
+  if ( aargh.getArg("gameplay", value) )
+    originalGameplay = (value != "gav");
+  if ( aargh.getArg("original_hz", value) ) {
+    int hz = atoi(value.c_str());
+    if (hz >= 20 && hz <= 240) originalHz = hz;
+  }
   if ( aargh.getArg("left_nplayers", value) )
     configuration.left_nplayers = atoi(value.c_str());
   if ( aargh.getArg("right_nplayers", value) )
@@ -185,6 +191,8 @@ int Configuration::createConfigurationFile() {
   }
   aargh.setArg("frame_skip", c.frame_skip);
   aargh.setArg("fps", c.fps);
+  aargh.setArg("gameplay", c.originalGameplay ? "original" : "gav");
+  aargh.setArg("original_hz", c.originalHz);
   for ( int i = 0; i < left_nplayers; i++ ) {
     switch ( c.left_players[i] ) {
     case PLAYER_HUMAN:
@@ -231,6 +239,7 @@ int Configuration::createConfigurationFile() {
 }
 
 string Configuration::confFileName() {
+  if (!configPath.empty()) return configPath;
   string ret;
   const char *home = getenv("HOME");
   

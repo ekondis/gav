@@ -33,7 +33,7 @@
 #endif /* WIN32 */
 
 #include <SDL.h>
-#include <SDL_image.h>
+#include "ImageLoader.h"
 
 #include "SoundMgr.h"
 #include "globals.h"
@@ -155,11 +155,11 @@ private:
       
       _hasnet = Theme::_checkTheme();
       
-      // ::background = IMG_Load(background());
+      // ::background = GavLoadImage(background());
       // TODO: fetch the environment size (and therefore the ratios)
       //       from the background image
 
-      //if ( CurrentTheme->hasnet() ) IMG_Load(CurrentTheme->net());
+      //if ( CurrentTheme->hasnet() ) GavLoadImage(CurrentTheme->net());
       
       updateVideoMode();
       

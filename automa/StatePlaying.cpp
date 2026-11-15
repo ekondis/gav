@@ -28,6 +28,9 @@
 #include "NetServer.h"
 #endif
 #include "StateWithInput.h"
+#include "ControlsArray.h"
+#include "OriginalPresentation.h"
+#include <iostream>
 
 using namespace std;
 
@@ -137,6 +140,14 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     */
 
     prevDrawn = ticks;
+    originalClock = 0;
+    useOriginal = configuration.originalGameplay && configuration.left_nplayers == 1 && configuration.right_nplayers == 1;
+#ifndef NONET
+    useOriginal = useOriginal && !nets;
+#endif
+    if (configuration.originalGameplay && !useOriginal)
+      std::cerr << "Original gameplay requires local 1v1; using GAV rules for this match.\n";
+    originalMatch.reset();
     tl = new Team(-1);
     tr = new Team(1);
     b = new Ball(BALL_ORIG);
@@ -186,11 +197,13 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
 
     tl->setScore(0);
     tr->setScore(0);
+    originalMatch.state.computer[0] = tl->players()[0]->getCtrl() == PL_CTRL_AI;
+    originalMatch.state.computer[1] = tr->players()[0]->getCtrl() == PL_CTRL_AI;
     b->resetPos((int) (configuration.SCREEN_WIDTH * 0.25),
 		(int) (configuration.SCREEN_HEIGHT * 0.66));
   }
   
-  controlsArray->setControlsState(is, tl, tr);
+  if (!useOriginal) controlsArray->setControlsState(is, tl, tr);
   
   if ( is->getKeyState()[SDL_SCANCODE_ESCAPE] ) {
     delete(tl);
@@ -208,10 +221,13 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     return(STATE_MENU);
   }  
 
-  tl->update(ticks - prevTicks, controlsArray);
-  tr->update(ticks - prevTicks, controlsArray);
-  
-  b->update(ticks - prevTicks, tl, tr);
+  if (useOriginal) {
+    updateOriginal(is, firstTime ? 0 : ticks - prevTicks);
+  } else {
+    tl->update(ticks - prevTicks, controlsArray);
+    tr->update(ticks - prevTicks, controlsArray);
+    b->update(ticks - prevTicks, tl, tr);
+  }
   
   if ( (ticks - prevDrawn) >
        (unsigned int) (FPS - (FPS / (configuration.frame_skip + 1)) ) ) {
@@ -221,9 +237,8 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     r.w = background->width();
     //SDL_BlitSurface(background, &r, screen, &r);
     background->blit(0, screen, &r);
-
-    tl->draw();
-    tr->draw();
+    tl->draw(screen, useOriginal && originalMatch.state.serving == 0);
+    tr->draw(screen, useOriginal && originalMatch.state.serving == 1);
     b->draw();
 #ifndef NONET
     if (nets)
@@ -233,10 +248,11 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     prevDrawn = ticks;
   }
   
-  if ( ((tl->getScore() >= configuration.winning_score) &&
+  if ( (useOriginal && originalMatch.state.finished) ||
+       (!useOriginal && (((tl->getScore() >= configuration.winning_score) &&
 	(tl->getScore() > (tr->getScore()+1))) ||
        ((tr->getScore() >= configuration.winning_score) &&
-	(tr->getScore() > (tl->getScore()+1))) ) {
+	(tr->getScore() > (tl->getScore()+1))))) ) {
 #ifdef AUDIO
     soundMgr->playSound(SND_VICTORY);
 #endif // AUDIO
@@ -257,4 +273,59 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
   }
 
   return(NO_TRANSITION);
+}
+
+void StatePlaying::updateOriginal(InputState *is, unsigned int elapsed) {
+  // Milliseconds * Hz retains the fractional tick instead of rounding 1000/Hz.
+  // A long suspension is treated as a pause; ordinary late frames catch up fully.
+  if (elapsed > 250) elapsed = 0;
+  originalClock += static_cast<unsigned long long>(elapsed) * configuration.originalHz;
+  while (originalClock >= 1000) {
+    originalClock -= 1000;
+    original::Inputs input;
+    const Uint8 *keys = is->getKeyState();
+    std::vector<Player *> players[2] = {tl->players(),tr->players()};
+    SDL_JoystickUpdate();
+    for (int side=0;side<2;++side) {
+      Player *p=players[side][0];
+      if (p->getCtrl() != PL_CTRL_HUMAN) continue;
+      int id=p->id();
+      controls_t mapping=controlsArray->getControls(id);
+      input.left[side]=keys[SDL_GetScancodeFromKey(mapping.left_key)];
+      input.right[side]=keys[SDL_GetScancodeFromKey(mapping.right_key)];
+      input.jump[side]=keys[SDL_GetScancodeFromKey(mapping.jump_key)];
+      SDL_Joystick *joy=controlsArray->getJoystick(id);
+      if (joy) {
+        input.left[side]=input.left[side] || SDL_JoystickGetAxis(joy,0)<-10000;
+        input.right[side]=input.right[side] || SDL_JoystickGetAxis(joy,0)>10000;
+        input.jump[side]=input.jump[side] || SDL_JoystickGetButton(joy,0);
+      }
+    }
+    originalMatch.step(input);
+#ifdef AUDIO
+    if (soundMgr) {
+      unsigned events=originalMatch.events;
+      if(events & original::PLAYER_HIT) soundMgr->playSound(SND_PLAYERHIT);
+      if(events & original::WALL_HIT) soundMgr->playSound(SND_BOUNCE);
+      if(events & original::NET_HIT) soundMgr->playSound(SND_PARTIALNET);
+      if(events & original::POINT) soundMgr->playSound(SND_SCORE);
+      if(events & original::SIDE_OUT) soundMgr->playSound(SND_SERVICECHANGE);
+    }
+#endif
+  }
+  tl->setScore(originalMatch.state.scores[0]);
+  tr->setScore(originalMatch.state.scores[1]);
+  // Adapt original logical coordinates to the existing theme. These objects are
+  // display-only in original mode; their sizes never feed back into the core.
+  const float sx=configuration.SCREEN_WIDTH/320.0f;
+  const float sy=configuration.SCREEN_HEIGHT/200.0f;
+  Team *teams[2]={tl,tr};
+  for(int side=0;side<2;++side) {
+    Player *p=teams[side]->players()[0];
+    const original::PlayerState &source=originalMatch.state.player[side];
+    p->presentOriginal(int((source.x+18.5f)*sx-p->width()/2.0f),
+      p->GROUND_LEVEL()+int((original::themePlayerY(source)-173)*sy),source.animation);
+  }
+  b->presentOriginal(int((originalMatch.state.ballX+14)*sx-b->radius()),
+    int((originalMatch.state.ballY+11)*sy-b->height()/2.0f),originalMatch.state.ballFrame);
 }
