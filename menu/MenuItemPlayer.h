@@ -40,9 +40,7 @@ public:
   MenuItemPlayer(int tm, int idx) {
     team = tm;
     index = idx;
-    char numb[10];
-    sprintf(numb, "%d", idx*2 + tm + 1);
-    prefix = std::string("Player ") + std::string(numb) + std::string(": ");
+    prefix = std::string("Player ") + std::to_string(idx*2 + tm + 1) + ": ";
     resetLabel();
   }
 

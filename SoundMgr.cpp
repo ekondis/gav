@@ -26,7 +26,7 @@
 #ifdef AUDIO
 
 /* this should be synchronized with enum SND_* in global.h */
-char *sound_fnames[] = { 
+const char *sound_fnames[] = {
   "bounce.wav",
   "select.wav",
   "activate.wav",

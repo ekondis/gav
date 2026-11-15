@@ -30,7 +30,7 @@
 #define BALL_SPEED_ITEMS 3
 
 class MenuItemBallSpeed: public MenuItem {
-  char * _item[BALL_SPEED_ITEMS];
+  const char * _item[BALL_SPEED_ITEMS];
   int _currItem;
 
 public:

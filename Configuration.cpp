@@ -62,13 +62,14 @@ int Configuration::loadConfiguration() {
     configuration.setFps(atoi(value.c_str()));
 
   for ( int i = 0; i < left_nplayers; i++ )
-    if ( aargh.getArg(("left_player" + toString(i)), value) )
+    if ( aargh.getArg(("left_player" + toString(i)), value) ) {
       if ( value ==  "human")
 	configuration.left_players[i] = PLAYER_HUMAN;
       else if ( value == "computer")
 	configuration.left_players[i] = PLAYER_COMPUTER;
       else
 	cerr << "Unrecognized player type \"" << value << "\"\n";
+    }
   
   for ( int i = 0; i < MAX_PLAYERS/2; i++ ) {
     string arg1, arg2, arg3;
@@ -90,13 +91,14 @@ int Configuration::loadConfiguration() {
   }
 
   for ( int i = 0; i < right_nplayers; i++ )
-    if ( aargh.getArg(("right_player" + toString(i)), value) )
+    if ( aargh.getArg(("right_player" + toString(i)), value) ) {
       if ( value == "human" )
 	configuration.right_players[i] = PLAYER_HUMAN;
       else if ( value == "computer")
 	configuration.right_players[i] = PLAYER_COMPUTER;
       else
 	cerr << "Unrecognized player type \"" << value << "\"\n";
+    }
   
   for ( int i = 0; i < MAX_PLAYERS/2; i++ ) {
     string arg1, arg2, arg3;
@@ -120,7 +122,7 @@ int Configuration::loadConfiguration() {
     configuration.bgBig = (value=="yes");
   if ( aargh.getArg("fullscreen", value) )
     configuration.fullscreen = (value=="yes");
-  if ( aargh.getArg("ball_speed", value) )
+  if ( aargh.getArg("ball_speed", value) ) {
     if ( value == "normal" )
       configuration.ballAmplify = DEFAULT_BALL_AMPLIFY;
     else if ( value == "fast" )
@@ -129,6 +131,7 @@ int Configuration::loadConfiguration() {
       configuration.ballAmplify = DEFAULT_BALL_AMPLIFY + 2*BALL_SPEED_INC;
     else
       cerr << "Unrecognized ball speed \"" << value << "\"\n";
+  }
   if ( aargh.getArg("theme", value) )
     configuration.currentTheme = value;
 
