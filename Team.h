@@ -143,18 +143,19 @@ class Team {
     sprintf(s, "%d", _score);
     cga->printXY(scr, &r, s);
     if (serving) {
-      // Original 1747 draws a radius-one dot left of the serving side's score.
+      // Four pixels surround an empty center in the original service marker.
       // Scale it with the existing score font and logical-coordinate renderer.
       int radius = std::max(1, cga->charHeight()/8);
       int cx = r.x - cga->charWidth()/2;
       int cy = r.y + cga->charHeight()/2;
-      Uint32 ink = SDL_MapRGB(scr->format, 255, 255, 255);
-      SDL_Rect horizontal = {cx-radius, cy, 2*radius+1, radius};
-      SDL_Rect vertical = {cx, cy-radius, radius, 3*radius};
-      horizontal = gameRenderer->convertCoordinates(&horizontal);
-      vertical = gameRenderer->convertCoordinates(&vertical);
-      SDL_FillRect(scr, &horizontal, ink);
-      SDL_FillRect(scr, &vertical, ink);
+      Uint32 ink = SDL_MapRGB(scr->format, 170, 170, 170);
+      const int offsets[4][2] = {{0,-1},{-1,0},{1,0},{0,1}};
+      for (int i = 0; i < 4; ++i) {
+        SDL_Rect pixel = {cx + offsets[i][0]*radius,
+                          cy + offsets[i][1]*radius, radius, radius};
+        pixel = gameRenderer->convertCoordinates(&pixel);
+        SDL_FillRect(scr, &pixel, ink);
+      }
     }
   }
 

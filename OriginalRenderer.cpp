@@ -48,7 +48,15 @@ void OriginalRenderer::draw(SDL_Surface *destination,const original::State &s) {
   sprite((near?16:12)+frame,s.ballX-(near?0:4),s.ballY-(near?0:5));
   sprite(11,158,103);
   number(s.scores[0],40,1); number(s.scores[1],270,1);
-  SDL_Rect serve={35+230*(s.serving&1),3,3,3}; SDL_FillRect(canvas,&serve,0xffaa00aa);
+  const int serveX=35+230*(s.serving&1);
+  // Four gray pixels around an empty black center, matching the DOS marker.
+  SDL_Rect serveCenter={serveX,3,1,1};
+  SDL_FillRect(canvas,&serveCenter,0xff000000);
+  const int servePixels[4][2]={{0,2},{-1,3},{1,3},{0,4}};
+  for(int i=0;i<4;++i) {
+    SDL_Rect pixel={serveX+servePixels[i][0],servePixels[i][1],1,1};
+    SDL_FillRect(canvas,&pixel,0xffaaaaaa);
+  }
   // Preserve the DOS 8:5 pixel canvas with an aspect-correct 4:3 presentation.
   SDL_FillRect(destination,0,0);
   int w=destination->w, h=w*3/4;
