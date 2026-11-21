@@ -26,6 +26,7 @@
 #include <SDL.h>
 #include "MenuItem.h"
 #include "globals.h"
+#include "OriginalSound.h"
 
 class MenuItemSound: public MenuItem {
 public:
@@ -34,7 +35,15 @@ public:
   }
 
   int execute(std::stack<Menu *> &s) {
+#ifdef AUDIO
+    if (configuration.sound)
+      clearOriginalAudio();
+    SDL_LockAudio();
+#endif
     configuration.sound = (!configuration.sound);
+#ifdef AUDIO
+    SDL_UnlockAudio();
+#endif
     label = std::string(configuration.sound?"Sound: On":"Sound: Off");
     return(0);
   }

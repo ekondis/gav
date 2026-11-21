@@ -30,6 +30,7 @@
 #include "StateWithInput.h"
 #include "ControlsArray.h"
 #include "OriginalPresentation.h"
+#include "OriginalSound.h"
 #include <iostream>
 
 using namespace std;
@@ -128,11 +129,6 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     }
 #endif
 
-#ifdef AUDIO
-    soundMgr->stopSound(SND_BACKGROUND_MENU);
-    soundMgr->playSound(SND_BACKGROUND_PLAYING, true);
-#endif
-
     /* 
        First time we change to execute state: we should
        probably create players here instead of in the constructor,
@@ -147,6 +143,12 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
 #endif
     if (configuration.originalGameplay && !useOriginal)
       std::cerr << "Original gameplay requires local 1v1; using GAV rules for this match.\n";
+#ifdef AUDIO
+    clearOriginalAudio();
+    soundMgr->stopSound(SND_BACKGROUND_MENU);
+    if (!useOriginal)
+      soundMgr->playSound(SND_BACKGROUND_PLAYING, true);
+#endif
     originalMatch.reset();
     tl = new Team(-1);
     tr = new Team(1);
@@ -216,6 +218,7 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
     } 
 #endif
 #ifdef AUDIO
+    clearOriginalAudio();
     soundMgr->stopSound(SND_BACKGROUND_PLAYING);
 #endif
     return(STATE_MENU);
@@ -254,7 +257,8 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
        ((tr->getScore() >= configuration.winning_score) &&
 	(tr->getScore() > (tl->getScore()+1))))) ) {
 #ifdef AUDIO
-    soundMgr->playSound(SND_VICTORY);
+    if (!useOriginal)
+      soundMgr->playSound(SND_VICTORY);
 #endif // AUDIO
     /* Deallocate teams, ball and players */
     delete(tl);
@@ -278,7 +282,12 @@ int StatePlaying::execute(InputState *is, unsigned int ticks,
 void StatePlaying::updateOriginal(InputState *is, unsigned int elapsed) {
   // Milliseconds * Hz retains the fractional tick instead of rounding 1000/Hz.
   // A long suspension is treated as a pause; ordinary late frames catch up fully.
-  if (elapsed > 250) elapsed = 0;
+  if (elapsed > 250) {
+    elapsed = 0;
+#ifdef AUDIO
+    clearOriginalAudio();
+#endif
+  }
   originalClock += static_cast<unsigned long long>(elapsed) * configuration.originalHz;
   while (originalClock >= 1000) {
     originalClock -= 1000;
@@ -301,17 +310,12 @@ void StatePlaying::updateOriginal(InputState *is, unsigned int elapsed) {
         input.jump[side]=input.jump[side] || SDL_JoystickGetButton(joy,0);
       }
     }
-    originalMatch.step(input);
 #ifdef AUDIO
-    if (soundMgr) {
-      unsigned events=originalMatch.events;
-      if(events & original::PLAYER_HIT) soundMgr->playSound(SND_PLAYERHIT);
-      if(events & original::WALL_HIT) soundMgr->playSound(SND_BOUNCE);
-      if(events & original::NET_HIT) soundMgr->playSound(SND_PARTIALNET);
-      if(events & original::POINT) soundMgr->playSound(SND_SCORE);
-      if(events & original::SIDE_OUT) soundMgr->playSound(SND_SERVICECHANGE);
-    }
+    const auto &state = originalMatch.state;
+    if (state.rallyTicks && !state.finished)
+      playOriginalRallyTick(state.winner == state.serving, configuration.originalHz);
 #endif
+    originalMatch.step(input);
   }
   tl->setScore(originalMatch.state.scores[0]);
   tr->setScore(originalMatch.state.scores[1]);

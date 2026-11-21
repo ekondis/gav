@@ -1,6 +1,7 @@
 #include "Menu.h"
 #include <string.h>
 #include "SoundMgr.h"
+#include "OriginalSound.h"
 
 using namespace std;
 
@@ -25,18 +26,24 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
   static bool PrevUp = false;
   static bool PrevDown = false;
 
-  // Up  
+#ifdef AUDIO
+  const int previousItem = currentItem;
+#endif
+
+  // Up
   if (is->getKeyState()[SDL_SCANCODE_UP]) {
     if (!PrevUp) {
       if (currentItem > 0) {
         currentItem--;
 #ifdef AUDIO
-        soundMgr->playSound (SND_MENU_SELECT);
+        if (!configuration.originalGameplay)
+          soundMgr->playSound(SND_MENU_SELECT);
 #endif
       } else {
         currentItem=(int)(items.size()-1);
 #ifdef AUDIO
-        soundMgr->playSound (SND_MENU_SELECT);
+        if (!configuration.originalGameplay)
+          soundMgr->playSound(SND_MENU_SELECT);
 #endif
       }
       PrevUp = true;
@@ -50,12 +57,14 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
       if (currentItem < (int)(items.size()-1)) {
         currentItem++;
 #ifdef AUDIO
-        soundMgr->playSound (SND_MENU_SELECT);
+        if (!configuration.originalGameplay)
+          soundMgr->playSound(SND_MENU_SELECT);
 #endif
       } else {
         currentItem=0;
 #ifdef AUDIO
-        soundMgr->playSound (SND_MENU_SELECT);
+        if (!configuration.originalGameplay)
+          soundMgr->playSound(SND_MENU_SELECT);
 #endif
       }
       PrevDown = true;
@@ -90,6 +99,12 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
     return 0;
   }
 
+#ifdef AUDIO
+  if (configuration.originalGameplay && currentItem != previousItem &&
+      !spacePressed && !enter && !keys[SDL_SCANCODE_SPACE])
+    playOriginalMenuPulse();
+#endif
+
   // call the execute method of the current item, if an event occurred
   if ( (is->getKeyState()[SDL_SCANCODE_SPACE]) ||
        (is->getKeyState()[SDL_SCANCODE_RETURN]) ) {
@@ -99,7 +114,8 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
        !(is->getKeyState()[SDL_SCANCODE_RETURN]) ) {
     spacePressed = false;
 #ifdef AUDIO
-    soundMgr->playSound(SND_MENU_ACTIVATE);
+    if (!configuration.originalGameplay)
+      soundMgr->playSound(SND_MENU_ACTIVATE);
 #endif // AUDIO
     return items[currentItem]->execute(s);
   }

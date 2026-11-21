@@ -39,6 +39,7 @@
 #include "MenuItemExit.h"
 #include "MenuItemPlayer.h"
 #include "MenuItemSound.h"
+#include "OriginalSound.h"
 #include "MenuItemNotImplemented.h"
 #include "MenuItemNotCompiled.h"
 #include "MenuKeys.h"
@@ -79,11 +80,40 @@ SoundMgr * soundMgr = NULL;
 
 playing_t playing[MAX_PLAYING_SOUNDS];
 
+namespace {
+original::Sound originalSound;
+}
+
+void playOriginalRallyTick(bool point, unsigned tickHz) {
+  if (!obtained.freq || !configuration.sound)
+    return;
+  SDL_LockAudio();
+  originalSound.enqueueRallyTick(point, tickHz);
+  SDL_UnlockAudio();
+}
+
+void playOriginalMenuPulse() {
+  if (!obtained.freq)
+    return;
+  SDL_LockAudio();
+  originalSound.enqueueMenuPulse();
+  SDL_UnlockAudio();
+}
+
+void clearOriginalAudio() {
+  if (!obtained.freq)
+    return;
+  SDL_LockAudio();
+  originalSound.clear();
+  SDL_UnlockAudio();
+}
+
 void AudioCallBack(void *user_data,Uint8 *audio,int length)
 {
   int i;
 
-  //memset(audio,0 , length);
+  SDL_memset(audio, obtained.silence, length);
+  originalSound.mix(reinterpret_cast<Sint16 *>(audio), length / sizeof(Sint16));
 
   if (!configuration.sound) return;
 
@@ -156,22 +186,23 @@ init()
 #endif
 
 #ifdef AUDIO
-  atexit(SDL_CloseAudio);
-
-  desired.freq=44100;//22050;
-  desired.format = AUDIO_S16;
-  desired.samples=512;//4096;
+  desired.freq = 44100;
+  desired.format = AUDIO_S16SYS;
+  desired.samples = 512;
   desired.channels=1;
   desired.callback=AudioCallBack;
   desired.userdata=NULL;
 
-  if(SDL_OpenAudio(&desired,&obtained)<0){
+  // SDL converts from this callback format if the device needs another format.
+  if (SDL_OpenAudio(&desired, NULL) < 0) {
     printf("Cannot open the audio device\n");
+  } else {
+    atexit(SDL_CloseAudio);
+    obtained = desired;
+    // Give the first settling tick a buffer lead to absorb callback batching.
+    originalSound.configure(obtained.freq, obtained.samples);
+    ClearPlayingSounds();
   }
-
-  ClearPlayingSounds();
-
-  SDL_PauseAudio(0);
 #endif
 
 
@@ -186,7 +217,11 @@ init()
       perror("creation failed: ");
   }
 
-  applyConfiguration();  
+  applyConfiguration();
+#ifdef AUDIO
+  if (obtained.freq)
+    SDL_PauseAudio(0);
+#endif
 }
 
 #ifdef AUDIO
