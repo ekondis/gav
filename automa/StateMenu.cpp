@@ -35,10 +35,6 @@ void StateMenu::drawPlayers() {
 int StateMenu::execute(InputState *is,unsigned int ticks,unsigned int prevTicks,int firstTime) {
   if(firstTime) {
     animation.reset();animationClock=0;lastDraw=ticks;
-#ifdef AUDIO
-    if (!configuration.originalGameplay)
-      soundMgr->playSound(SND_BACKGROUND_MENU, true);
-#endif
   }
   unsigned elapsed=firstTime?0:ticks-prevTicks;
   if(elapsed>250) elapsed=0;

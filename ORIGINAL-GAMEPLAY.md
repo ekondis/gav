@@ -1,44 +1,44 @@
 # Original Arcade Volleyball gameplay
 
-Local one-versus-one matches now use the recovered DOS mechanics by default.
-Use **Extra → Gameplay** to select original or legacy GAV rules. Additional
-players and network games retain GAV rules, because the original simulation is
-one-versus-one and its full state is not represented by GAV's network protocol.
-
-Original mode includes the fixed-point ball, original jump table, shaped contact
-region and hit impulses, net profile, serve gate, contact faults, side-out scoring,
-15-point win-by-two rule and both original computer-player algorithms. Ball-speed,
-winning-score and theme physics options affect legacy GAV mode only. The original
-mode keeps GAV's existing menu, theme background, player/ball sprites, score font,
-controls and sound effects. Only the match simulation changes. Theme dimensions
-are used by a display adapter and never change the original collision rules.
+GAV uses the recovered DOS ball physics, contact rules, and jump table in every
+match. **Extra → Ball Speed** defaults to **Normal**, which uses the recovered
+ball travel per tick. The faster settings increase ball travel per tick. Each side can have one or two players and can use keyboard or joystick
+controls or computer players. Teammates share the side's score and touch count.
+The default match uses side-out scoring and a 15-point target with a two-point
+lead. Use **Extra → Winning Score** to change the target.
 
 ## Running
 
 ```sh
 cd gav
-make original
+make
 ./gav
 ```
 
 `./gav-original` is an alias build of the same complete application: it also opens
 the normal menu. Select **Play** as before. Esc returns from a match to the menu.
 Use **Define Keys**, **Set Joystick**, **Extra → Theme**, and other existing menu
-options as before. **Extra → Gameplay** switches original and legacy GAV rules.
+options as before. Enable a second player on either side under **Extra**, where
+you can also define keys for those players.
 
-The build requires SDL2. It uses SDL2_image when installed; otherwise libpng and
-libjpeg provide PNG/JPEG theme loading. Networking is enabled when SDL2_net is
-available. This environment builds the full local menu/theme application using
-the PNG/JPEG fallback. `make NET=true` explicitly requires SDL2_net.
-Run from this directory so the existing themes are found.
+The build requires SDL2. It uses SDL2_image when installed, with libpng and
+libjpeg as a fallback for theme loading. Run from this directory so the existing
+themes are found.
+
+Install SDL2_net for **Extra → Network game**. A host can assign slots marked
+**Computer / Net** to remote players. The host runs the same match simulation
+as local play and clients render its snapshots in their own themes. Use the
+same GAV version for the host and clients.
 
 An optional `--config /path/to/game.ini` selects a portable config file instead
 of the default home-directory config. Config entries use whitespace, for example:
 
 ```text
-gameplay original
 original_hz 60
 ```
+
+Older config files retain player settings, controls, ball speed, and winning
+score. The legacy `gameplay` entry is ignored.
 
 60 Hz is a provisional cadence, not a measured DOS fidelity claim. Ordinary late
 frames execute all due simulation ticks; stalls over 250 ms act as pauses.
@@ -82,8 +82,8 @@ as in the DOS menu. It uses the recovered jump phases in separate menu state;
 entering Play starts a fresh match. Existing theme sprites and menu fonts are kept,
 and changing theme/resolution rebuilds only the menu presentation objects.
 
-The default GAV host update is now 60 Hz, matching the default original-mode
-simulation rate. Host pacing distributes the fractional millisecond remainder
+The default GAV host update is now 60 Hz, matching the default simulation
+rate. Host pacing distributes the fractional millisecond remainder
 instead of rounding every interval to 16 ms. Explicit saved `fps` settings remain
 respected; select 60 in the existing FPS setting if your saved configuration uses
 another value. Original DOS cadence still requires runtime measurement.

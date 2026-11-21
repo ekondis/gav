@@ -21,24 +21,32 @@ void Match::resetBall(int side) {
   state.boost=1; state.waitingServe=true;
   state.minBallY=200;
   state.ballFrame=0;state.ballFrameCountdown=6;
-  for(int i=0;i<2;++i) state.player[i].contact=false;
+  for(int i=0;i<MaxPlayers;++i) state.player[i].contact=false;
 }
-void Match::reset(int side) {
+void Match::reset(int side, int leftPlayers, int rightPlayers, int winningScore,
+                  int ballSpeedPercent) {
   state=State();events=0;
-  for(int i=0;i<2;++i) {
-    state.player[i].x=i?226:64; state.player[i].y=173;
+  state.active[0]=state.active[1]=true;
+  state.active[2]=leftPlayers>1; state.active[3]=rightPlayers>1;
+  state.winningScore=winningScore;
+  state.ballSpeedPercent=ballSpeedPercent;
+  const int startX[MaxPlayers]={64,226,32,258};
+  for(int i=0;i<MaxPlayers;++i) {
+    state.player[i].x=startX[i]; state.player[i].y=173;
     state.player[i].phase=-1;state.player[i].lastAnimationX=state.player[i].x;
   }
   state.serving=(side&1)+2; state.random=0;
   state.winner=-1; resetBall(side&1);
 }
 void Match::players(const Inputs& in) {
-  for(int i=0;i<2;++i) {
+  for(int i=0;i<MaxPlayers;++i) {
+    if(!state.active[i]) continue;
+    const int side=i%2;
     PlayerState& p=state.player[i];
     if(in.jump[i]&&p.phase==-1) p.phase=0;
     int movement=direction(in,i);
     int next=word(p.x+movement);
-    p.x=movement<1?std::max(i*155+3,next):std::min(i*155+122,next);
+    p.x=movement<1?std::max(side*155+3,next):std::min(side*155+122,next);
     if(p.phase==-2) { p.y=173;p.phase=-1;p.animation=0; }
     if(p.phase!=-1) {
       p.animation=(p.phase>18)+2;
@@ -50,9 +58,11 @@ void Match::players(const Inputs& in) {
   }
 }
 void Match::contacts(const Inputs& in) {
-  for(int i=0;i<2;++i) {
+  for(int i=0;i<MaxPlayers;++i) {
+    if(!state.active[i]) continue;
+    const int side=i%2;
     PlayerState& p=state.player[i];
-    int dx=word(state.ballX-p.x-i*7),dy=sar(state.ballY-p.y,1);
+    int dx=word(state.ballX-p.x-side*7),dy=sar(state.ballY-p.y,1);
     if(word(word(sar(dx,2)*dx)+word(dy*dy))<110) {
       int perturb=8-int(state.random&15u);
       state.vy=word(-magnitude(state.vy));
@@ -66,8 +76,8 @@ void Match::contacts(const Inputs& in) {
       if(!p.contact) {
         events|=PLAYER_HIT;
         state.waitingServe=false; state.minBallY=200;p.contact=true;
-        if(state.lastContact==i) ++state.touches;
-        else {state.lastContact=i;state.touches=0;}
+        if(state.lastContact==side) ++state.touches;
+        else {state.lastContact=side;state.touches=0;}
       }
     } else if(p.contact) {state.boost=0;p.contact=false;}
   }
@@ -98,7 +108,10 @@ void Match::contacts(const Inputs& in) {
 bool Match::moveBall() {
   int vx=std::max(-319,std::min(319,state.vx)),vy=std::max(-319,std::min(319,state.vy));
   state.oldX=state.ballX;state.oldY=state.ballY;
-  state.fixedX=word(state.fixedX+vx);state.fixedY=word(state.fixedY+vy);
+  // Apply the speed setting to travel per tick. Keep the recovered velocity
+  // units for contact impulses, gravity, and rebound damping.
+  state.fixedX=word(state.fixedX+vx*state.ballSpeedPercent/100);
+  state.fixedY=word(state.fixedY+vy*state.ballSpeedPercent/100);
   if(state.fixedX<320||state.fixedX>18112) {
     events|=WALL_HIT;
     int opposite=state.fixedX<320?1:0;
@@ -119,30 +132,36 @@ void Match::finishRally() {
   int winner=state.winner;
   if(state.serving==winner) {
     events|=POINT;++state.scores[winner];
-    state.finished=state.scores[winner]>=15&&state.scores[winner]-state.scores[1-winner]>1;
+    state.finished=state.scores[winner]>=state.winningScore&&state.scores[winner]-state.scores[1-winner]>1;
   } else {events|=SIDE_OUT;state.serving=winner;}
   if(state.finished) events|=MATCH_WIN;
   state.rallyTicks=0;resetBall(winner);
   state.servePhase=0;state.servePlan=magnitude(word(int(state.random)))%5;
-  if(state.scores[winner]==14) state.servePlan=5;
+  if(state.scores[winner]==state.winningScore-1) state.servePlan=5;
 }
 namespace {
-bool moveToward(const State& s,int side,int target,int tolerance,Inputs& in) {
-  int delta=word(s.player[side].x-target);
+bool moveToward(const State& s,int slot,int target,int tolerance,Inputs& in) {
+  int delta=word(s.player[slot].x-target);
   bool reached=magnitude(delta)<tolerance;
-  in.left[side]=!reached&&delta>=0;
-  in.right[side]=!reached&&delta<0;
+  in.left[slot]=!reached&&delta>=0;
+  in.right[slot]=!reached&&delta<0;
   return reached;
 }
 }
-void Match::computerInputs(int side,Inputs& in) {
-  in.jump[side]=false;
+void Match::computerInputs(int slot,Inputs& in) {
+  const int side=slot%2;
+  in.jump[slot]=false;
+  // Keep the second computer player at the back while its teammate serves.
+  if(slot>=2 && state.waitingServe && (state.serving&1)==side) {
+    moveToward(state,slot,side?258:32,4,in);
+    return;
+  }
   state.minBallY=std::min(state.minBallY,state.ballY);
   int jitter=5-word(int(state.random))%10;
-  int x=state.player[side].x;
+  int x=state.player[slot].x;
   if(!state.waitingServe||(state.serving&1)!=side) {
     if(state.vy<1||(side?state.ballX<126:state.ballX>139)) {
-      moveToward(state,side,side?211:56,8,in);return;
+      moveToward(state,slot,side?211:56,8,in);return;
     }
     int duration=sar(state.vy,6)==0?0:word(140-state.ballY)/sar(state.vy,6);
     int target=(duration<1||sar(state.vx,6)==0)?state.ballX:word(sar(state.vx,6)*duration+state.ballX-4);
@@ -150,44 +169,44 @@ void Match::computerInputs(int side,Inputs& in) {
     if(magnitude(state.vx)<128&&state.minBallY<75) {
       bool condition=(state.ballY<158)==(state.vx<0);
       int offset=condition?15:-15;
-      moveToward(state,side,state.ballX+(side?-offset:offset),3,in);return;
+      moveToward(state,slot,state.ballX+(side?-offset:offset),3,in);return;
     }
     if(state.ballY<131) {
       int lo=side?158:3,hi=side?277:123;
       if(target<lo) target=word(lo*2-target);
       if(target>hi) target=word(hi*2-target);
-      moveToward(state,side,word(target+(side?-jitter:jitter)),3,in);return;
+      moveToward(state,slot,word(target+(side?-jitter:jitter)),3,in);return;
     }
     int bias=sar(x-(side?218:60),3);
     if(magnitude(dx)>6&&magnitude(state.vx)<1024) {
-      moveToward(state,side,word(state.ballX+(side?bias:-bias)),3,in);return;
+      moveToward(state,slot,word(state.ballX+(side?bias:-bias)),3,in);return;
     }
-    moveToward(state,side,word(state.ballX+(side?-jitter-bias:jitter+bias)),10,in);
-    in.jump[side]=side?(x>=176&&!(state.lastContact==1&&state.touches>1)):(x<105&&(state.lastContact!=0||state.touches<2));
+    moveToward(state,slot,word(state.ballX+(side?-jitter-bias:jitter+bias)),10,in);
+    in.jump[slot]=side?(x>=176&&!(state.lastContact==1&&state.touches>1)):(x<105&&(state.lastContact!=0||state.touches<2));
     return;
   }
   bool jump=false;
   switch(state.servePlan) {
-    case 0: jump=moveToward(state,side,side?232:55,2,in);break;
-    case 1: jump=moveToward(state,side,side?202:84,2,in);break;
-    case 2: jump=moveToward(state,side,side?208:80,2,in);break;
+    case 0: jump=moveToward(state,slot,side?232:55,2,in);break;
+    case 1: jump=moveToward(state,slot,side?202:84,2,in);break;
+    case 2: jump=moveToward(state,slot,side?208:80,2,in);break;
     case 3: case 4:
       if(!state.servePhase) {
         int target=state.servePlan==3?(side?250:44):(side?190:90);
-        jump=moveToward(state,side,target,2,in);
+        jump=moveToward(state,slot,target,2,in);
         if(jump) state.servePhase=1;
-      } else {moveToward(state,side,side?(state.servePlan==3?220:230):58,2,in);jump=true;}
+      } else {moveToward(state,slot,side?(state.servePlan==3?220:230):58,2,in);jump=true;}
       break;
     case 5:
       if(!state.servePhase) {
-        if(moveToward(state,side,side?277:3,2,in)) state.servePhase=1;
+        if(moveToward(state,slot,side?277:3,2,in)) state.servePhase=1;
       } else {
         int old=state.servePhase;state.servePhase=word(old+1);
-        moveToward(state,side,side?272-old:old+8,1,in);jump=true;
+        moveToward(state,slot,side?272-old:old+8,1,in);jump=true;
       }
       break;
   }
-  in.jump[side]=jump;
+  in.jump[slot]=jump;
 }
 void Match::advanceAnimation() {
   int old=state.ballFrameCountdown;
@@ -202,21 +221,29 @@ void Match::step(const Inputs& human) {
   if(state.finished) return;
   if(state.rallyTicks) {
     // 1747 runs a nested 21-iteration minimum settling loop; RNG is not advanced here.
-    Inputs settling=in;settling.jump[0]=settling.jump[1]=false;
-    for(int i=0;i<2;++i) if(state.computer[i]) {
-      settling.left[i]=state.controlDirection[i]<0;settling.right[i]=state.controlDirection[i]>0;
+    Inputs settling=in;
+    for(int i=0;i<MaxPlayers;++i) {
+      settling.jump[i]=false;
+      if(state.computer[i]) {
+        settling.left[i]=state.controlDirection[i]<0;
+        settling.right[i]=state.controlDirection[i]>0;
+      }
     }
     players(settling);
     if(magnitude(state.vx)>state.rallyMaxX) state.vx=state.vx<0?-state.rallyMaxX:state.rallyMaxX;
     if(magnitude(state.vy)>state.rallyMaxY) state.vy=state.vy<0?-state.rallyMaxY:state.rallyMaxY;
     contacts(settling);moveBall();advanceAnimation();
     if(state.rallyTicks>1) --state.rallyTicks;
-    else if(state.player[0].phase==-1&&state.player[1].phase==-1) finishRally();
+    else {
+      for(int i=0;i<MaxPlayers;++i)
+        if(state.active[i] && state.player[i].phase!=-1) return;
+      finishRally();
+    }
     return;
   }
   state.random=(state.random*5u+1u)&65535u;
-  for(int i=0;i<2;++i) if(state.computer[i]) computerInputs(i,in);
-  for(int i=0;i<2;++i) state.controlDirection[i]=direction(in,i);
+  for(int i=0;i<MaxPlayers;++i) if(state.active[i] && state.computer[i]) computerInputs(i,in);
+  for(int i=0;i<MaxPlayers;++i) state.controlDirection[i]=direction(in,i);
   players(in);
   bool wasWaiting=state.waitingServe;
   contacts(in);

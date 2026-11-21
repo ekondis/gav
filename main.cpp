@@ -50,9 +50,8 @@
 #include "MenuItemFPS.h"
 #include "MenuItemScore.h"
 #include "MenuItemMonitor.h"
-#include "MenuItemBigBackground.h"
 #include "MenuItemBallSpeed.h"
-#include "MenuItemGameplay.h"
+#include "MenuItemBigBackground.h"
 #include "MenuItemSave.h"
 #include "MenuItemJoystick.h"
 #ifndef NONET
@@ -303,7 +302,6 @@ int main(int argc, char *argv[]) {
   menuExtra->add(new MenuItemScore());
   menuExtra->add(new MenuItemMonitor());
   menuExtra->add(new MenuItemBallSpeed());
-  menuExtra->add(new MenuItemGameplay());
   menuExtra->add(new MenuItemBigBackground());
   menuExtra->add(new MenuItemFullScreen());
   menuExtra->add(new MenuItemSave());

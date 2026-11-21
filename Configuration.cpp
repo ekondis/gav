@@ -23,6 +23,7 @@
 /* Configuration options */
 
 #include <stdlib.h>
+#include <algorithm>
 #include <string>
 #include <iostream>
 #include "Configuration.h"
@@ -40,16 +41,14 @@ int Configuration::loadConfiguration() {
   if ( !aargh.loadConf(fname.c_str()) )
     return(-1);
   string value;
-  if ( aargh.getArg("gameplay", value) )
-    originalGameplay = (value != "gav");
   if ( aargh.getArg("original_hz", value) ) {
     int hz = atoi(value.c_str());
     if (hz >= 20 && hz <= 240) originalHz = hz;
   }
   if ( aargh.getArg("left_nplayers", value) )
-    configuration.left_nplayers = atoi(value.c_str());
+    left_nplayers = std::max(1, std::min(MAX_PLAYERS / 2, atoi(value.c_str())));
   if ( aargh.getArg("right_nplayers", value) )
-    configuration.right_nplayers = atoi(value.c_str());
+    right_nplayers = std::max(1, std::min(MAX_PLAYERS / 2, atoi(value.c_str())));
   if ( aargh.getArg("monitor_type", value) ) {
     if ( value == "normal" )
       configuration.monitor_type = MONITOR_NORMAL;
@@ -124,6 +123,10 @@ int Configuration::loadConfiguration() {
       controlsArray->setControls(i*2 + 1, ctrls);
     }
   }
+  if (left_nplayers == 2 && left_players[1] == PLAYER_NONE)
+    left_nplayers = 1;
+  if (right_nplayers == 2 && right_players[1] == PLAYER_NONE)
+    right_nplayers = 1;
   if ( aargh.getArg("big_background", value) )
     configuration.bgBig = (value=="yes");
   if ( aargh.getArg("fullscreen", value) )
@@ -144,8 +147,11 @@ int Configuration::loadConfiguration() {
   if ( aargh.getArg("sound", value) )
     configuration.sound = (value == "yes");
 
-  if ( aargh.getArg("winning_score", value) )
-    configuration.winning_score = atoi(value.c_str());
+  if ( aargh.getArg("winning_score", value) ) {
+    int score = atoi(value.c_str());
+    if (score >= 1)
+      winning_score = score;
+  }
 
   return 0;
 }
@@ -191,7 +197,6 @@ int Configuration::createConfigurationFile() {
   }
   aargh.setArg("frame_skip", c.frame_skip);
   aargh.setArg("fps", c.fps);
-  aargh.setArg("gameplay", c.originalGameplay ? "original" : "gav");
   aargh.setArg("original_hz", c.originalHz);
   for ( int i = 0; i < left_nplayers; i++ ) {
     switch ( c.left_players[i] ) {

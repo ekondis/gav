@@ -3,7 +3,12 @@
 
 #include "OriginalMatch.h"
 
+class Team;
+class Ball;
+
 namespace original {
+void presentMatch(const State &state, Team &left, Team &right, Ball &ball);
+
 inline int themePlayerY(const PlayerState &player) {
   // DOS shifts the descending sprite down four rows and compensates in its
   // physics coordinates. GAV's theme frames have no such shift. Undo that

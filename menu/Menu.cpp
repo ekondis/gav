@@ -1,6 +1,5 @@
 #include "Menu.h"
 #include <string.h>
-#include "SoundMgr.h"
 #include "OriginalSound.h"
 
 using namespace std;
@@ -35,16 +34,8 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
     if (!PrevUp) {
       if (currentItem > 0) {
         currentItem--;
-#ifdef AUDIO
-        if (!configuration.originalGameplay)
-          soundMgr->playSound(SND_MENU_SELECT);
-#endif
       } else {
         currentItem=(int)(items.size()-1);
-#ifdef AUDIO
-        if (!configuration.originalGameplay)
-          soundMgr->playSound(SND_MENU_SELECT);
-#endif
       }
       PrevUp = true;
     }
@@ -56,16 +47,8 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
     if (!PrevDown) {
       if (currentItem < (int)(items.size()-1)) {
         currentItem++;
-#ifdef AUDIO
-        if (!configuration.originalGameplay)
-          soundMgr->playSound(SND_MENU_SELECT);
-#endif
       } else {
         currentItem=0;
-#ifdef AUDIO
-        if (!configuration.originalGameplay)
-          soundMgr->playSound(SND_MENU_SELECT);
-#endif
       }
       PrevDown = true;
     }
@@ -100,7 +83,7 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
   }
 
 #ifdef AUDIO
-  if (configuration.originalGameplay && currentItem != previousItem &&
+  if (currentItem != previousItem &&
       !spacePressed && !enter && !keys[SDL_SCANCODE_SPACE])
     playOriginalMenuPulse();
 #endif
@@ -113,10 +96,6 @@ int Menu::execute(InputState *is, std::stack<Menu *> &s)
   if ( spacePressed && !(is->getKeyState()[SDL_SCANCODE_SPACE]) &&
        !(is->getKeyState()[SDL_SCANCODE_RETURN]) ) {
     spacePressed = false;
-#ifdef AUDIO
-    if (!configuration.originalGameplay)
-      soundMgr->playSound(SND_MENU_ACTIVATE);
-#endif // AUDIO
     return items[currentItem]->execute(s);
   }
   return 0;

@@ -3,19 +3,26 @@
 
 // SDL-independent reconstruction of AV.EXE's discrete match simulation.
 namespace original {
+// Slots are interleaved left, right, second left, second right.
+constexpr int MaxPlayers = 4;
+constexpr int DefaultWinningScore = 15;
+
 struct Inputs {
-  bool left[2], right[2], jump[2];
-  Inputs() { for (int i=0;i<2;++i) left[i]=right[i]=jump[i]=false; }
+  bool left[MaxPlayers], right[MaxPlayers], jump[MaxPlayers];
+  Inputs() { for (int i=0;i<MaxPlayers;++i) left[i]=right[i]=jump[i]=false; }
 };
 struct PlayerState { int x,y,phase,animation,lastAnimationX; bool contact; };
 struct State {
-  PlayerState player[2];
+  PlayerState player[MaxPlayers];
+  bool active[MaxPlayers];
+  int winningScore;
+  int ballSpeedPercent;
   int ballX,ballY,oldX,oldY,fixedX,fixedY,vx,vy;
   int scores[2],serving,lastContact,touches,boost;
   unsigned random;
-  bool computer[2];
+  bool computer[MaxPlayers];
   int minBallY,servePlan,servePhase;
-  int controlDirection[2];
+  int controlDirection[MaxPlayers];
   bool waitingServe,finished;
   int rallyTicks,winner,rallyMaxX,rallyMaxY;
   int ballFrame,ballFrameCountdown;
@@ -26,7 +33,8 @@ class Match {
   State state;
   unsigned events;
   Match() { reset(); }
-  void reset(int side=0);
+  void reset(int side=0, int leftPlayers=1, int rightPlayers=1,
+             int winningScore=DefaultWinningScore, int ballSpeedPercent=100);
   void step(const Inputs& inputs);
   void computerInputs(int side, Inputs& inputs);
   void advanceAnimation();

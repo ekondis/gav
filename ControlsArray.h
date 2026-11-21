@@ -97,6 +97,7 @@ public:
     }
   }
   void initializeControls();
+  triple_t getLocalCommands(InputState *is, int player);
   void setControlsState(InputState *is, Team * tl, Team * tr);
   inline triple_t getCommands(int idx) { return _inputs[idx];}
 
