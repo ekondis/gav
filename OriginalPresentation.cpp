@@ -13,9 +13,10 @@ void original::presentMatch(const State &state, Team &left, Team &right, Ball &b
       Player *player = players[index];
       const PlayerState &source = state.player[2 * index + side];
       player->presentOriginal(int((source.x + 18.5f) * sx - player->width() / 2.0f),
-        player->GROUND_LEVEL() + int((themePlayerY(source) - 173) * sy), source.animation);
+                              player->GROUND_LEVEL() + int((themePlayerY(source) - 173) * sy),
+                              source.animation);
     }
   }
   ball.presentOriginal(int((state.ballX + 14) * sx - ball.radius()),
-    int((state.ballY + 11) * sy - ball.height() / 2.0f), state.ballFrame);
+                       int((state.ballY + 11) * sy - ball.height() / 2.0f), state.ballFrame);
 }

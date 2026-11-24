@@ -21,7 +21,7 @@ unsigned risingCrossings(const std::vector<std::int16_t> &pcm) {
       ++count;
   return count;
 }
-}
+} // namespace
 
 int main() {
   original::Sound sound;

@@ -24,7 +24,7 @@ void makeWave(std::vector<double> &wave, unsigned rate, int divisor, unsigned fr
       wave[frame] += std::sin(2 * pi * frequency * harmonic * frame / rate) / harmonic;
   }
 }
-}
+} // namespace
 
 void Sound::configure(unsigned sampleRate, unsigned prerollFrames) {
   clear();

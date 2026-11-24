@@ -7,6 +7,7 @@ class OriginalRenderer {
   SDL_Surface *canvas;
   void sprite(int record, int x, int y);
   void number(int value, int x, int y);
+
 public:
   OriginalRenderer();
   ~OriginalRenderer();
