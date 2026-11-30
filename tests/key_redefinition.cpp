@@ -10,7 +10,9 @@ static void event(Uint32 type, SDL_Keycode key, bool repeat = false) {
   e.key.repeat = repeat;
   assert(SDL_PushEvent(&e) == 1);
 }
-int main() {
+int main(int argc, char **argv) {
+  assert(argc == 2);
+  configuration.configPath = argv[1];
   assert(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_JOYSTICK) == 0);
   configuration.sound = false;
   setThemeDir("themes");
@@ -49,6 +51,21 @@ int main() {
     }
   }
   assert(menus.size() == 1);
+  // A fresh controls array and configuration load simulate the next launch.
+  delete controlsArray;
+  controlsArray = new ControlsArray();
+  if (configuration.loadConfiguration() != 0) {
+    fprintf(stderr, "FAIL: key definitions were not saved\n");
+    return 1;
+  }
+  for (int i = 0; i < 6; ++i) {
+    controls_t c = controlsArray->getControls(i / 3);
+    int actual = i % 3 == 0 ? c.left_key : (i % 3 == 1 ? c.right_key : c.jump_key);
+    if (actual != bindings[i]) {
+      fprintf(stderr, "FAIL: binding %d was not restored\n", i + 1);
+      return 1;
+    }
+  }
   menus.push(&keys);
   // Several complete taps may arrive between menu draws; preserve their order.
   for (int i = 0; i < 6; ++i) {

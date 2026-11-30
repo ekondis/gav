@@ -17,4 +17,4 @@ MAKE
 )
 objects=$(find . -maxdepth 1 -name '*.o' ! -name main.o)
 ${CXX:-g++} $flags -I. -Imenu -Iautoma -Inet tests/key_redefinition.cpp $objects menu/menu_module.o automa/automa_module.o net/net_module.o -o "$build/test" $libs
-SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$build/test"
+SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy "$build/test" "$build/gav.ini"

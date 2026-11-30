@@ -42,6 +42,8 @@ public:
       const cntrl_t actions[3] = {CNTRL_LEFT, CNTRL_RIGHT, CNTRL_JUMP};
       controlsArray->setControl(2*_base + state/3, actions[state%3], key);
       if (state == PL2J) {
+        if (configuration.createConfigurationFile() == -1)
+          fprintf(stderr, "Could not save key definitions\n");
         s.pop();
         state = PL1L;
         is->clearKeyPresses();
