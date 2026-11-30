@@ -98,9 +98,9 @@ private:
 
 #else
       HANDLE hFindFile ;
-      WIN32_FIND_DATA ffdData ;
+      WIN32_FIND_DATAA ffdData ;
       
-      hFindFile = FindFirstFile (ThemeDir.c_str(), &ffdData) ;
+      hFindFile = FindFirstFileA (ThemeDir.c_str(), &ffdData) ;
       if (hFindFile == INVALID_HANDLE_VALUE)
 	{
 	  std::cerr << "Cannot find themes directory\n" ;
@@ -110,6 +110,7 @@ private:
       FindClose (hFindFile) ;
       
       TD = ThemeDir + "\\" + name + "\\" ;
+      configuration.currentTheme = name;
       
 #endif /* WIN32 */
       

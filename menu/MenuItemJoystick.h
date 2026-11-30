@@ -54,7 +54,7 @@ class MenuItemJoystick: public MenuItem {
     }
   }
 
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
     _joyId = (_joyId+1+1)%(controlsArray->getNJoysticks()+1) - 1;
     controlsArray->assignJoystick(_plId, _joyId);
     setLabel();

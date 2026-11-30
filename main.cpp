@@ -24,7 +24,9 @@
 #include <errno.h>
 #include <SDL.h>
 //#include <sys/types.h>
+#ifndef WIN32
 #include <dirent.h>
+#endif
 #include "globals.h"
 #include "ScreenFont.h"
 #include "AutomaMainLoop.h"
@@ -107,7 +109,7 @@ void clearOriginalAudio() {
   SDL_UnlockAudio();
 }
 
-void AudioCallBack(void *user_data,Uint8 *audio,int length)
+void AudioCallBack(void *,Uint8 *audio,int length)
 {
   int i;
 
@@ -269,6 +271,20 @@ int main(int argc, char *argv[]) {
   Menu *menuNetwork = new Menu();
 #endif
   MenuItemBack *mib = new MenuItemBack("back");
+#ifdef WIN32
+  WIN32_FIND_DATAA entry;
+  HANDLE dir = FindFirstFileA((ThemeDir + "/*").c_str(), &entry);
+  if (dir == INVALID_HANDLE_VALUE) {
+    std::cerr << "Cannot find themes directory\n";
+    exit(1);
+  }
+  do {
+    if (entry.cFileName[0] != '.' &&
+        (entry.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+      menuThemes->add(new MenuItemTheme(string(entry.cFileName)));
+  } while (FindNextFileA(dir, &entry));
+  FindClose(dir);
+#else
   DIR *dir;
   if ((dir = opendir(ThemeDir.c_str())) == NULL) {
     std::cerr << "Cannot find themes directory\n";
@@ -281,6 +297,7 @@ int main(int argc, char *argv[]) {
       menuThemes->add(new MenuItemTheme(string(themeDir->d_name)));
   } while (themeDir);
   closedir(dir);
+#endif
   menuThemes->add(mib);
 
 #ifndef NONET

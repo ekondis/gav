@@ -64,7 +64,7 @@ public:
     }
   }
   
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
     configuration.monitor_type =
       (configuration.monitor_type + 1)%4;
 

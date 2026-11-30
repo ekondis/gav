@@ -34,7 +34,7 @@ public:
     label = std::string(configuration.sound?"Sound: On":"Sound: Off");
   }
 
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
 #ifdef AUDIO
     if (configuration.sound)
       clearOriginalAudio();

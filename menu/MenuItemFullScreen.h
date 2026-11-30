@@ -42,7 +42,7 @@ public:
       screenFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
   }
 
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
     configuration.fullscreen = !configuration.fullscreen;
     apply();
     updateVideoMode();

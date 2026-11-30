@@ -24,6 +24,7 @@
 #define __FRAMESEQ_H__
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <SDL.h>
 #include "ImageLoader.h"
 

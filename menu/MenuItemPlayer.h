@@ -64,7 +64,7 @@ public:
     label = prefix + postfix;
   }
 
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
     int *src =
       (team == TEAM_LEFT)?configuration.left_players:configuration.right_players;
 

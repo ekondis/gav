@@ -34,7 +34,7 @@ public:
     label = l;
     msg = (std::string)"Menu Item Not Yet Implemented";
   }
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
     SDL_Rect r;
     r.x = (screen->w / 2) - msg.length()*(cga->charWidth())/2;
     r.y = screen->h * 2/3;

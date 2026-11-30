@@ -33,6 +33,9 @@ using namespace std;
 
 
 int StateClient::setupConnection(InputState *is) {
+#ifdef NONET
+  (void)is;
+#endif
 #ifndef NONET
   bool configured = false;
   string saddress = "";
@@ -134,8 +137,13 @@ int StateClient::setupConnection(InputState *is) {
 // before the game loop actually begins, connection must be set up
 // Returns NO_TRANSITION if the game continues, the next state otherwise
 int StateClient::execute(InputState *is, unsigned int ticks,
-			  unsigned int prevTicks, int firstTime)
+			  unsigned int, int firstTime)
 {
+#ifdef NONET
+  (void)is;
+  (void)ticks;
+  (void)firstTime;
+#endif
 #ifndef NONET
   if ( firstTime ) {
     int ret = 0;

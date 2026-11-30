@@ -53,7 +53,7 @@ public:
       std::string(_item[_currItem]);
   }
 
-  int execute(std::stack<Menu *> &s) {
+  int execute(std::stack<Menu *> &) {
     _currItem = (_currItem + 1) % BALL_SPEED_ITEMS;
     configuration.ballAmplify =
       DEFAULT_BALL_AMPLIFY + BALL_SPEED_INC * _currItem;
