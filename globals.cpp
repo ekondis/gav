@@ -34,7 +34,7 @@ SDL_Window *window = NULL;
 
 void updateVideoMode() {
   if (!window) {
-    window = SDL_CreateWindow("GPL Arcade Volleyball", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, configuration.resolution.x, configuration.resolution.y, screenFlags);
+    window = SDL_CreateWindow("GPL Arcade Volleyball", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, configuration.resolution.x, configuration.resolution.y, screenFlags | SDL_WINDOW_RESIZABLE);
     if (!window) { fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError()); exit(1); }
   } else {
     if (SDL_SetWindowFullscreen(window, screenFlags & SDL_WINDOW_FULLSCREEN_DESKTOP) != 0) {

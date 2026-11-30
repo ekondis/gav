@@ -16,6 +16,9 @@ int main() {
   assert(SDL_Init(SDL_INIT_VIDEO) == 0);
   configuration.setResolution(320, 200);
   updateVideoMode();
+#ifndef TEST_LEGACY_PRESENTATION
+  assert(SDL_GetWindowFlags(window) & SDL_WINDOW_RESIZABLE);
+#endif
   SDL_FillRect(screen, 0, SDL_MapRGB(screen->format, 255, 0, 0));
   SDL_Rect corner = {310, 190, 10, 10};
   SDL_FillRect(screen, &corner, SDL_MapRGB(screen->format, 0, 0, 255));
@@ -52,6 +55,7 @@ int main() {
   configuration.fullscreen = false;
   updateVideoMode();
   presentScreen();
+  assert(SDL_GetWindowFlags(window) & SDL_WINDOW_RESIZABLE);
   display = SDL_GetWindowSurface(window);
   assert(display->w == 320 && display->h == 200);
   expect(display, 315, 195, 0, 0, 255);
