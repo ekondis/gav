@@ -42,6 +42,7 @@ extern int screenFlags;
 extern SDL_Window *window;
 void updateVideoMode();
 void presentScreen();
+bool takeSyncedFramePresented();
 extern ControlsArray *controlsArray;
 
 extern MenuRoot *mroot;

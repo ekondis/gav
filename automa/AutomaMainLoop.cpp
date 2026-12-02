@@ -112,8 +112,9 @@ int AutomaMainLoop::start()
     _prev = _curr;
     _curr = transition(retval);
 
-    // Pace complete host iterations; distribute fractional milliseconds so
-    // 60 Hz uses 16/17 ms intervals rather than rounding every frame to 16 ms.
+    // V-sync paces iterations that present. Keep the software timer for
+    // the surface fallback and iterations that skip drawing.
+    bool syncedFrame = takeSyncedFramePresented();
     if (pacingFps != configuration.fps) {
       pacingFps = configuration.fps;
       pacingRemainder = 0;
@@ -122,7 +123,7 @@ int AutomaMainLoop::start()
     unsigned int frameMilliseconds = pacingRemainder / pacingFps;
     pacingRemainder %= pacingFps;
     unsigned int workMilliseconds = SDL_GetTicks() - ticks;
-    if (workMilliseconds < frameMilliseconds)
+    if (!syncedFrame && workMilliseconds < frameMilliseconds)
       SDL_Delay(frameMilliseconds - workMilliseconds);
     
     prevTicks = ticks;
