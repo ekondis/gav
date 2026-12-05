@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(GAV LANGUAGES CXX)
+project(GAV VERSION 0.9.2 LANGUAGES CXX)
 
 option(GAV_NETWORK "Build network play" ON)
 find_package(SDL2 CONFIG REQUIRED)

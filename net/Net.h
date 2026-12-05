@@ -31,7 +31,7 @@
 #include "OriginalMatch.h"
 #include "automa/StateWithInput.h"
 
-constexpr Uint8 NetworkVersion = 1;
+constexpr Uint8 NetworkVersion = 2;
 #define SERVER_PORT 7145
 
 /* The ID of a client is a char with the higher order 2 bits indicating
